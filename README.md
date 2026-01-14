@@ -1,302 +1,577 @@
-# LangGraph Sales Agent Demo
+# 🤖 LangGraph Sales Agent Demo
 
-> Professional AI Sales Agent implementing SPIN/BANT methodologies with LangGraph state-based orchestration
+> Production-grade AI Sales Agent with LangGraph orchestration, functional programming, and type-safe architecture
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
-[![LangGraph](https://img.shields.io/badge/LangGraph-Latest-green)](https://langchain.com/langgraph)
-[![pnpm](https://img.shields.io/badge/pnpm-8+-yellow)](https://pnpm.io/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue?logo=typescript)](https://www.typescriptlang.org/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-0.2.45-green?logo=langchain)](https://langchain.com/langgraph)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js)](https://nodejs.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-9+-F69220?logo=pnpm)](https://pnpm.io/)
 
-## Overview
+## 🎯 Overview
 
-This project demonstrates a sophisticated sales agent architecture using:
-- **LangGraph** for state-based multi-agent orchestration
-- **SPIN Selling** methodology for discovery
-- **BANT Framework** for lead qualification
-- **Supabase** for conversation persistence
-- **Web Chat Interface** for user interaction
+A sophisticated sales conversation agent demonstrating modern AI architecture patterns, functional programming principles, and production-ready code organization. Built as a portfolio piece showcasing advanced TypeScript, state machine orchestration, and clean architecture.
 
-Perfect for portfolio/resume showcasing modern AI agent architecture with clean, production-ready code.
+### **Key Highlights**
+- 🎭 **Multi-Agent Orchestration** with LangGraph StateGraph
+- 🔄 **Functional Programming** - pure functions, immutability, quick-fail error handling
+- 🛡️ **Type Safety** - strict TypeScript with comprehensive type coverage
+- 🏗️ **Clean Architecture** - monorepo structure with clear separation of concerns
+- 📊 **State Management** - LangGraph annotations with custom reducers
+- 💾 **Persistence Layer** - Supabase with functional repositories
+- 🎨 **Modern UI** - React + Vite with real-time chat interface
 
-## Architecture
+---
 
-### System Architecture
+## 🏛️ Architecture
+
+### **System Flow**
 
 ```mermaid
 graph TB
-    User[Web User] --> WebUI[Web Chat UI]
-    WebUI --> API[REST API]
-    API --> AgentService[Agent Service]
-    AgentService --> SalesGraph[Sales StateGraph]
-    AgentService --> DB[(Supabase)]
-
-    SalesGraph --> Discovery[Discovery Agent<br/>SPIN Methodology]
-    SalesGraph --> Qualification[Qualification Agent<br/>BANT Framework]
-    SalesGraph --> Closing[Closing Agent]
-
-    Discovery -.->|Transition| Qualification
-    Qualification -.->|Qualified| Closing
-    Qualification -.->|Disqualify| End[End]
-    Closing --> End
-
-    Discovery --> LLM[OpenAI GPT]
-    Qualification --> LLM
-    Closing --> LLM
-
-    style Discovery fill:#a8dadc
-    style Qualification fill:#457b9d
-    style Closing fill:#1d3557
-    style SalesGraph fill:#f1faee
+    User[👤 User] --> WebUI[🖥️ Web Chat UI<br/>React + Vite]
+    WebUI -->|REST API| API[⚡ Express API Server]
+    API --> Service[🎯 Agent Service]
+    Service --> Graph[🔄 LangGraph StateGraph]
+    Service --> DB[(🗄️ Supabase PostgreSQL)]
+    
+    Graph --> Greeting[👋 Greeting Agent<br/>Product Discovery]
+    Graph --> Qualification[📋 Qualification Agent<br/>Slot-based Data Collection]
+    Graph --> Closing[🤝 Closing Agent<br/>Deal Negotiation]
+    Graph --> Transition[⚙️ Transition Node<br/>Stage Router]
+    Graph --> UpdateLead[💾 Update Lead Node<br/>DB Sync]
+    
+    Greeting -->|Complete| Transition
+    Qualification -->|Complete| UpdateLead
+    UpdateLead --> Transition
+    Closing -->|Complete| Transition
+    Transition -->|Next Stage| Qualification
+    Transition -->|Next Stage| Closing
+    Transition -->|Deal Closed| End([✅ End])
+    
+    Greeting & Qualification & Closing -.->|OpenAI API| LLM[🧠 GPT-4o]
+    
+    style Greeting fill:#e3f2fd
+    style Qualification fill:#fff3e0
+    style Closing fill:#f1f8e9
+    style Transition fill:#fce4ec
+    style UpdateLead fill:#f3e5f5
+    style Graph fill:#fff9c4
 ```
 
-### State Flow Diagram
+### **State Machine**
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Discovery: Start
-
-    Discovery --> Discovery: Continue SPIN
-    Discovery --> Qualification: SPIN Complete
-
-    Qualification --> Qualification: Continue BANT
-    Qualification --> Closing: Qualified (Score >= 60)
-    Qualification --> Disqualified: Score < 40
-
-    Closing --> Closing: Continue Closing
-    Closing --> Completed: Deal Closed
-
-    Disqualified --> [*]
-    Completed --> [*]
-
-    note right of Discovery
-        SPIN Phases:
-        - Situation
-        - Problem
-        - Implication
-        - Need-payoff
+    [*] --> greeting: User starts conversation
+    
+    greeting --> greeting: Continue discovery
+    greeting --> qualification: Product selected
+    
+    qualification --> qualification: Collect slots (name, phone)
+    qualification --> closing: All slots collected
+    
+    closing --> closing: Handle objections
+    closing --> completed: Customer confirms order
+    
+    completed --> [*]
+    
+    note right of greeting
+        🎯 Identify product interest
+        ✅ Set isComplete when product known
     end note
-
-    note right of Qualification
-        BANT Criteria:
-        - Budget
-        - Authority
-        - Need
-        - Timeline
+    
+    note right of qualification
+        📝 Collect: name, phone
+        🔄 Slot-based approach
+        ✅ Set isComplete when all slots filled
+    end note
+    
+    note right of closing
+        💰 Summarize order
+        🛡️ Handle objections
+        ✅ Set dealClosed on confirmation
     end note
 ```
 
-### Project Structure
+---
 
-```
-langgraph-sales-agent-demo/
-├── packages/
-│   └── supabase/        # Supabase integration (shared)
-│       ├── client.ts    # Database client
-│       ├── migrations/  # SQL migrations
-│       └── repositories/# Conversations, messages, leads repos
-│
-├── agent/               # Backend agent service
-│   ├── shared/          # Types, models, utilities
-│   │   ├── types/       # AgentState, Message types
-│   │   ├── models/      # SPIN/BANT data models
-│   │   └── utils/       # Result, validation, functional utils
-│   │
-│   ├── core/            # LangGraph agents
-│   │   ├── agents/      # Discovery, Qualification, Closing
-│   │   ├── graph/       # StateGraph orchestration
-│   │   └── prompts/     # Agent system prompts
-│   │
-│   └── api/             # REST API server
-│       ├── routes/      # Chat, leads endpoints
-│       └── services/    # Agent service integration
-│
-├── web/                 # Frontend web interface
-│   ├── src/
-│   │   ├── components/  # Chat, LeadForm components
-│   │   ├── api/         # API client
-│   │   └── App.tsx      # Main application
-│   └── index.html
-│
-├── .env.example         # Environment variables template
-├── pnpm-workspace.yaml  # Monorepo configuration
-└── tsconfig.base.json   # Shared TypeScript config
-```
+## 🚀 Quick Start
 
-## Tech Stack
-
-- **Runtime**: Node.js 20+
-- **Language**: TypeScript 5.3 (strict mode)
-- **AI Framework**: LangChain + LangGraph
-- **LLM**: OpenAI GPT-4
-- **Database**: Supabase (PostgreSQL)
-- **Backend**: Express.js REST API
-- **Frontend**: React 18 + Vite
-- **Package Manager**: pnpm (workspaces)
-- **Code Style**: Prettier
-
-## Key Features
-
-### Functional Programming
-- Railway-oriented programming with `Result<T, E>` type
-- Quick-fail error handling
-- Pure functions and immutability
-- Composable utilities
-
-### SPIN Selling (Discovery)
-- **Situation**: Understanding current state
-- **Problem**: Identifying pain points
-- **Implication**: Exploring consequences
-- **Need-payoff**: Highlighting solution value
-
-### BANT Qualification
-- **Budget**: Financial capacity (25 pts)
-- **Authority**: Decision-making power (25 pts)
-- **Need**: Business requirement (25 pts)
-- **Timeline**: Purchase timeframe (25 pts)
-- **Scoring**: >= 60 points = Qualified
-
-### State-Based Orchestration
-- LangGraph `StateGraph` for agent routing
-- Conditional transitions based on agent output
-- Persistent state in Supabase
-- Conversation history management
-
-## Getting Started
-
-### Prerequisites
+### **Prerequisites**
 
 ```bash
-node >= 20.0.0
-pnpm >= 8.0.0
+Node.js >= 20.0.0
+pnpm >= 9.0.0
 ```
 
-### Installation
+### **Installation**
 
 ```bash
 # Clone repository
-git clone <your-repo-url>
+git clone https://github.com/yourusername/langgraph-sales-agent-demo.git
 cd langgraph-sales-agent-demo
 
 # Install dependencies
 pnpm install
-```
 
-### Environment Setup
-
-```bash
-# Copy environment template to agent directory
-cd agent
+# Setup environment
 cp .env.example .env
-
-# Edit .env with your credentials:
-# - OPENAI_API_KEY: Your OpenAI API key
-# - SUPABASE_URL: Your Supabase project URL
-# - SUPABASE_ANON_KEY: Your Supabase anon key
-# - PORT: API server port (default: 3001)
+# Edit .env with your OpenAI and Supabase credentials
 ```
 
-### Database Setup
-
-1. Create a Supabase project
-2. Run the migration script:
+### **Environment Variables**
 
 ```bash
-# In Supabase SQL Editor, run:
-cat packages/supabase/migrations/001_initial_schema.sql
+# OpenAI
+OPENAI_API_KEY=sk-...
+
+# Supabase
+SUPABASE_URL=https://xxx.supabase.co
+SUPABASE_ANON_KEY=eyJ...
+
+# Server
+PORT=3001
 ```
 
-### Running the Application
+### **Database Setup**
+
+Run migrations in your Supabase SQL Editor:
+
+```sql
+-- See packages/supabase/migrations/
+-- Apply in order: 001, 002, 003...
+```
+
+### **Run Application**
 
 ```bash
-# Development mode (runs both agent API and web UI)
+# Development (runs both API and web)
 pnpm dev
 
-# Or run separately:
-pnpm dev:agent   # Start backend API on :3001
-pnpm dev:web     # Start frontend on :3000
+# Or run separately
+pnpm dev:agent  # API on :3001
+pnpm dev:web    # UI on :5173
 
 # Production build
 pnpm build
 pnpm start:agent
 ```
 
-## Usage
+Visit **http://localhost:5173** 🎉
 
-1. Open http://localhost:3000 in your browser
-2. The system will automatically create a user ID for you
-3. Start chatting with the sales agent
-4. The agent will guide you through:
-   - Discovery phase (SPIN questions)
-   - Qualification phase (BANT criteria)
-   - Closing phase (proposal & next steps)
-5. Use the "Reset" button to start a new conversation
-6. Create new leads using the form on the right
+---
 
-## Message Flow
+## 📦 Project Structure
 
 ```
-Web UI → POST /api/chat/message → Save to DB → Agent Process → Save Response to DB → Return to Web
+langgraph-sales-agent-demo/
+├── packages/
+│   ├── supabase/              # 🗄️ Database layer
+│   │   ├── repositories/      # Functional repositories (Result pattern)
+│   │   ├── types/             # Generated DB types
+│   │   └── migrations/        # SQL migrations
+│   │
+│   └── utils/                 # 🛠️ Shared utilities
+│       ├── agent-utils.ts     # prepareState, omitEmpty, getStructuredOutput
+│       ├── functional.ts      # pipe, compose
+│       ├── result.ts          # Result<T, E> type
+│       └── validation.ts      # Zod schemas
+│
+├── agent/
+│   ├── shared/                # 🎯 Shared agent code
+│   │   └── types/
+│   │       ├── state.ts       # AgentState, StateAnnotation
+│   │       └── index.ts
+│   │
+│   ├── core/                  # 🤖 Agent logic
+│   │   ├── agents/
+│   │   │   ├── greeting/      # 👋 Product discovery agent
+│   │   │   ├── qualification/ # 📋 Data collection agent (slots)
+│   │   │   ├── closing/       # 🤝 Deal closing agent
+│   │   │   ├── transition/    # ⚙️ Non-LLM stage router
+│   │   │   └── update-lead/   # 💾 Non-LLM DB sync
+│   │   │
+│   │   ├── graph/
+│   │   │   └── sales-graph.ts # 🔄 LangGraph StateGraph definition
+│   │   │
+│   │   ├── config/
+│   │   │   └── slots.ts       # 📝 Configurable slot definitions
+│   │   │
+│   │   └── utils/
+│   │       ├── invoke-bot.ts         # 🧠 LLM invocation wrapper
+│   │       └── create-logic-node.ts  # ⚙️ Non-LLM node factory
+│   │
+│   └── api/                   # ⚡ REST API
+│       ├── routes/
+│       │   └── chat.ts        # Chat endpoints
+│       ├── services/
+│       │   └── agent-service.ts  # Business logic
+│       └── utils/
+│           └── async-handler.ts  # Express async wrapper
+│
+└── web/                       # 🖥️ Frontend
+    ├── src/
+    │   ├── components/
+    │   │   ├── Chat.tsx       # Chat interface
+    │   │   └── LeadInfo.tsx   # Lead display
+    │   ├── api/
+    │   │   └── client.ts      # API client
+    │   └── App.tsx            # Main app
+    └── vite.config.ts
 ```
 
-## Project Highlights for Resume
+---
 
-- **Clean Architecture**: Monorepo with clear separation of concerns
-- **Type Safety**: Strict TypeScript with comprehensive type coverage
-- **Functional Patterns**: Railway-oriented programming, Result types
-- **Modern AI Stack**: LangGraph state machines, multi-agent orchestration
-- **Production Ready**: Error handling, logging, database persistence
-- **Best Practices**: Prettier formatting, modular design, documentation
+## 💡 Key Features & Design Patterns
 
-## Code Examples
-
-### Functional Error Handling
+### **1. Functional Programming**
 
 ```typescript
-// Railway-oriented programming
-const result = await conversationRepo.create(data);
+// ✅ Pure functions, no mutations
+const leadData = slots.reduce<Record<string, string>>((acc, slot) => {
+  const slotDef = QUALIFICATION_SLOTS.find((s) => s.name === slot.name)!;
+  acc[slotDef.leadField!] = slot.value;
+  return acc;
+}, {});
 
-if (isSuccess(result)) {
-  const conversation = result.value;
-  // Continue with success
-} else {
-  // Quick fail
-  return failure(result.error);
-}
+// ✅ Quick-fail error handling (no try-catch)
+const db = unwrap(createSupabaseClientFromEnv()); // Throws if fails
+const lead = unwrap(await leadRepo.create(data));  // Throws if fails
+
+// ✅ Immutable state updates
+return prepareState({
+  messages: [...state.messages, newMessage],
+  metadata: { ...state.metadata, lastAgent: name },
+});
 ```
 
-### Agent State Management
+### **2. Type Safety**
 
 ```typescript
-const state: AgentState = {
-  conversationId,
-  userId,
-  stage: 'discovery',
-  messages: [...],
-  spinData: {},
-  bantData: {},
+// Strict TypeScript with StateAnnotation
+export const StateAnnotation = Annotation.Root({
+  conversationId: Annotation<string>,
+  stage: Annotation<'greeting' | 'qualification' | 'closing' | 'completed'>,
+  messages: Annotation<BaseMessage[]>({
+    reducer: (current, update) => update ?? current,
+    default: () => [],
+  }),
+  metadata: Annotation<Record<string, unknown>>({
+    reducer: (current, update) => ({ ...current, ...update }),
+    default: () => ({}),
+  }),
+});
+
+export type State = typeof StateAnnotation.State;
+```
+
+### **3. Fluent LangGraph API**
+
+```typescript
+const graph = new StateGraph(StateAnnotation)
+  .addNode('greeting', greeting)
+  .addNode('qualification', qualification)
+  .addNode('closing', closing)
+  .addNode('update_lead', updateLead)
+  .addNode('transition', transition)
+  
+  .addConditionalEdges(START, routeFromStart, ['greeting', 'qualification', 'closing'])
+  .addConditionalEdges('greeting', routeAfterAgent, ['update_lead', 'transition'])
+  .addConditionalEdges('qualification', routeAfterAgent, ['update_lead', 'transition'])
+  .addConditionalEdges('closing', routeAfterAgent, ['update_lead', 'transition'])
+  
+  .addEdge('update_lead', 'transition')
+  
+  .addConditionalEdges('transition', routeAfterTransition, {
+    qualification: 'qualification',
+    closing: 'closing',
+    __end__: END,
+  });
+
+return graph.compile();
+```
+
+### **4. Slot-Based Qualification**
+
+```typescript
+// Configurable slots
+export const QUALIFICATION_SLOTS: SlotDefinition[] = [
+  {
+    name: 'name',
+    description: 'Customer name',
+    required: true,
+    leadField: 'contact_name',
+  },
+  {
+    name: 'phone',
+    description: 'Customer phone number',
+    required: true,
+    leadField: 'phone',
+  },
+];
+
+// Dynamic slot collection in agent
+const collectedSlots = slots.reduce<Record<string, string>>((acc, slot) => {
+  acc[slot.name] = slot.value;
+  return acc;
+}, {});
+```
+
+### **5. Non-LLM Logic Nodes**
+
+```typescript
+// Unified interface for LLM and non-LLM nodes
+export const createLogicNode = ({ name, handler }: CreateLogicNodeParams) => {
+  return async (state: AgentState): Promise<Partial<AgentState>> => {
+    console.log(`\n⚙️ [${name}] Running logic node...`);
+    return await handler(state);
+  };
 };
 
-const result = await salesGraph.invoke(state);
+// Usage
+export default createLogicNode({
+  name: 'transition',
+  handler: transitionHandler,
+});
 ```
 
-## Development
+---
+
+## 🎨 Tech Stack
+
+| Layer | Technology | Purpose |
+|-------|-----------|---------|
+| **Runtime** | Node.js 20+ | JavaScript runtime |
+| **Language** | TypeScript 5.7 | Type-safe development |
+| **AI Framework** | LangChain + LangGraph | Multi-agent orchestration |
+| **LLM** | OpenAI GPT-4o | Language model |
+| **Database** | Supabase (PostgreSQL) | Data persistence |
+| **Backend** | Express.js | REST API server |
+| **Frontend** | React 18 + Vite | User interface |
+| **Package Manager** | pnpm (workspaces) | Monorepo management |
+| **Validation** | Zod | Runtime type checking |
+
+---
+
+## 📚 Architecture Principles
+
+### **Quick-Fail Error Handling**
+
+No `try-catch` blocks for technical errors. Only business scenarios are handled:
+
+```typescript
+// ❌ Before
+try {
+  const result = await db.query();
+  if (!result) throw new Error('No result');
+} catch (error) {
+  console.error(error);
+  return null;
+}
+
+// ✅ After
+const result = unwrap(await db.query()); // Throws if fails - that's correct!
+```
+
+### **Functional Composition**
+
+All utilities use pure functions and composition:
+
+```typescript
+// Prepare state (removes undefined values)
+export function prepareState<T>(state: T): T {
+  return Object.entries(state).reduce<Record<string, unknown>>((acc, [key, value]) => {
+    if (value !== undefined) acc[key] = value;
+    return acc;
+  }, {}) as T;
+}
+
+// Get structured output from messages
+export const getStructuredOutput = (messages: BaseMessage[], agentName: string) => {
+  const lastMessage = messages
+    .filter((m) => m._getType() === 'ai' && m.name === agentName)
+    .at(-1) as AIMessage | undefined;
+  
+  return lastMessage?.additional_kwargs?.structured_output;
+};
+```
+
+### **Immutable State Updates**
+
+All state updates are immutable using reducers:
+
+```typescript
+metadata: Annotation<Record<string, unknown>>({
+  reducer: (current, update) => ({ ...current, ...update }),
+  default: () => ({}),
+})
+```
+
+---
+
+## 🧪 Code Examples
+
+### **Agent Definition**
+
+```typescript
+// agents/greeting/index.ts
+import { invokeBot } from '../../utils/invoke-bot.js';
+import { prompt } from './prompt.js';
+import { variables, serializer } from './prompt.js';
+import schema from './schema.json' with { type: 'json' };
+
+export const name = 'greeting';
+export const temperature = 0.7;
+export const model = 'gpt-4o-mini';
+
+export default invokeBot({
+  name,
+  prompt,
+  schema,
+  variables,
+  serializer,
+  temperature,
+  model,
+});
+```
+
+### **Functional Repository**
+
+```typescript
+export const createLeadRepository = (client: SupabaseClient<Database>) => ({
+  create: async (data: Partial<Tables<'leads'>>) => {
+    const { data: lead, error } = await client
+      .from('leads')
+      .insert(data)
+      .select()
+      .single();
+    
+    return error ? failure(error) : success(lead);
+  },
+  
+  update: async (id: string, data: Partial<Tables<'leads'>>) => {
+    const { data: lead, error } = await client
+      .from('leads')
+      .update(data)
+      .eq('id', id)
+      .select()
+      .single();
+    
+    return error ? failure(error) : success(lead);
+  },
+});
+```
+
+---
+
+## 📊 Database Schema
+
+```sql
+-- conversations: Store conversation state
+CREATE TABLE conversations (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id TEXT NOT NULL,
+  stage TEXT NOT NULL CHECK (stage IN ('greeting', 'qualification', 'closing', 'completed')),
+  greeting_data JSONB DEFAULT '{}',
+  qualification_data JSONB DEFAULT '{}',
+  closing_data JSONB DEFAULT '{}',
+  metadata JSONB DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- messages: Conversation history
+CREATE TABLE messages (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  conversation_id UUID REFERENCES conversations(id),
+  role TEXT NOT NULL CHECK (role IN ('system', 'user', 'assistant')),
+  content TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- leads: Customer information
+CREATE TABLE leads (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  conversation_id UUID REFERENCES conversations(id),
+  contact_name TEXT,
+  phone TEXT,
+  status TEXT DEFAULT 'open',
+  score INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- deals: Order information
+CREATE TABLE deals (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  lead_id UUID REFERENCES leads(id),
+  status TEXT DEFAULT 'new',
+  order_data JSONB DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+```
+
+---
+
+## 🔧 Development
 
 ```bash
-# Type checking
+# Type checking (all packages)
 pnpm type-check
+
+# Build all packages
+pnpm -r build
+
+# Clean build artifacts
+rm -rf **/dist **/node_modules
 
 # Format code
 pnpm format
-
-# Build all packages
-pnpm build
-
-# Clean build artifacts
-pnpm clean
 ```
 
-## License
+---
 
-MIT
+## 🎯 Portfolio Highlights
+
+### **What Makes This Special?**
+
+1. **Production-Grade Architecture**
+   - Monorepo with clean separation of concerns
+   - Type-safe throughout entire stack
+   - Functional programming principles
+   - Quick-fail error handling
+
+2. **Modern AI Patterns**
+   - LangGraph state machine orchestration
+   - Multi-agent conversation flow
+   - Structured LLM outputs
+   - Slot-based data collection
+
+3. **Clean Code**
+   - No `let` variables (functional style)
+   - No `for` loops (use `.map()`, `.reduce()`, `.filter()`)
+   - No `try-catch` for technical errors (quick-fail)
+   - Immutable state updates
+
+4. **Developer Experience**
+   - Type-safe API with full IntelliSense
+   - Hot reload for development
+   - Clear error messages
+   - Comprehensive documentation
+
+---
+
+## 📄 License
+
+MIT © [Your Name]
+
+---
+
+## 🤝 Connect
+
+- **GitHub**: [yourusername](https://github.com/yourusername)
+- **LinkedIn**: [yourprofile](https://linkedin.com/in/yourprofile)
+- **Email**: your.email@example.com
 
 ---
 

@@ -2,11 +2,13 @@
 node_modules/
 .pnp
 .pnp.js
+.pnpm-store/
 
 # Build outputs
 dist/
 build/
 *.tsbuildinfo
+.turbo/
 
 # Environment variables
 .env
@@ -38,3 +40,21 @@ coverage/
 # Misc
 *.pem
 .cache
+
+# LangChain / LangGraph
+.langchain/
+.langgraph/
+langsmith_traces/
+
+# Supabase
+.supabase/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary files
+tmp/
+temp/
+*.tmp
