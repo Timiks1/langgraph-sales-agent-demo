@@ -12,6 +12,7 @@
 A sophisticated sales conversation agent demonstrating modern AI architecture patterns, functional programming principles, and production-ready code organization. Built as a portfolio piece showcasing advanced TypeScript, state machine orchestration, and clean architecture.
 
 ### **Key Highlights**
+
 - 🎭 **Multi-Agent Orchestration** with LangGraph StateGraph
 - 🔄 **Functional Programming** - pure functions, immutability, quick-fail error handling
 - 🛡️ **Type Safety** - strict TypeScript with comprehensive type coverage
@@ -33,13 +34,13 @@ graph TB
     API --> Service[🎯 Agent Service]
     Service --> Graph[🔄 LangGraph StateGraph]
     Service --> DB[(🗄️ Supabase PostgreSQL)]
-    
+
     Graph --> Greeting[👋 Greeting Agent<br/>Product Discovery]
     Graph --> Qualification[📋 Qualification Agent<br/>Slot-based Data Collection]
     Graph --> Closing[🤝 Closing Agent<br/>Deal Negotiation]
     Graph --> Transition[⚙️ Transition Node<br/>Stage Router]
     Graph --> UpdateLead[💾 Update Lead Node<br/>DB Sync]
-    
+
     Greeting -->|Complete| Transition
     Qualification -->|Complete| UpdateLead
     UpdateLead --> Transition
@@ -47,9 +48,9 @@ graph TB
     Transition -->|Next Stage| Qualification
     Transition -->|Next Stage| Closing
     Transition -->|Deal Closed| End([✅ End])
-    
+
     Greeting & Qualification & Closing -.->|OpenAI API| LLM[🧠 GPT-4o]
-    
+
     style Greeting fill:#e3f2fd
     style Qualification fill:#fff3e0
     style Closing fill:#f1f8e9
@@ -63,29 +64,29 @@ graph TB
 ```mermaid
 stateDiagram-v2
     [*] --> greeting: User starts conversation
-    
+
     greeting --> greeting: Continue discovery
     greeting --> qualification: Product selected
-    
+
     qualification --> qualification: Collect slots (name, phone)
     qualification --> closing: All slots collected
-    
+
     closing --> closing: Handle objections
     closing --> completed: Customer confirms order
-    
+
     completed --> [*]
-    
+
     note right of greeting
         🎯 Identify product interest
         ✅ Set isComplete when product known
     end note
-    
+
     note right of qualification
         📝 Collect: name, phone
         🔄 Slot-based approach
         ✅ Set isComplete when all slots filled
     end note
-    
+
     note right of closing
         💰 Summarize order
         🛡️ Handle objections
@@ -236,7 +237,7 @@ const leadData = slots.reduce<Record<string, string>>((acc, slot) => {
 
 // ✅ Quick-fail error handling (no try-catch)
 const db = unwrap(createSupabaseClientFromEnv()); // Throws if fails
-const lead = unwrap(await leadRepo.create(data));  // Throws if fails
+const lead = unwrap(await leadRepo.create(data)); // Throws if fails
 
 // ✅ Immutable state updates
 return prepareState({
@@ -274,14 +275,14 @@ const graph = new StateGraph(StateAnnotation)
   .addNode('closing', closing)
   .addNode('update_lead', updateLead)
   .addNode('transition', transition)
-  
+
   .addConditionalEdges(START, routeFromStart, ['greeting', 'qualification', 'closing'])
   .addConditionalEdges('greeting', routeAfterAgent, ['update_lead', 'transition'])
   .addConditionalEdges('qualification', routeAfterAgent, ['update_lead', 'transition'])
   .addConditionalEdges('closing', routeAfterAgent, ['update_lead', 'transition'])
-  
+
   .addEdge('update_lead', 'transition')
-  
+
   .addConditionalEdges('transition', routeAfterTransition, {
     qualification: 'qualification',
     closing: 'closing',
@@ -339,17 +340,17 @@ export default createLogicNode({
 
 ## 🎨 Tech Stack
 
-| Layer | Technology | Purpose |
-|-------|-----------|---------|
-| **Runtime** | Node.js 20+ | JavaScript runtime |
-| **Language** | TypeScript 5.7 | Type-safe development |
-| **AI Framework** | LangChain + LangGraph | Multi-agent orchestration |
-| **LLM** | OpenAI GPT-4o | Language model |
-| **Database** | Supabase (PostgreSQL) | Data persistence |
-| **Backend** | Express.js | REST API server |
-| **Frontend** | React 18 + Vite | User interface |
-| **Package Manager** | pnpm (workspaces) | Monorepo management |
-| **Validation** | Zod | Runtime type checking |
+| Layer               | Technology            | Purpose                   |
+| ------------------- | --------------------- | ------------------------- |
+| **Runtime**         | Node.js 20+           | JavaScript runtime        |
+| **Language**        | TypeScript 5.7        | Type-safe development     |
+| **AI Framework**    | LangChain + LangGraph | Multi-agent orchestration |
+| **LLM**             | OpenAI GPT-4o         | Language model            |
+| **Database**        | Supabase (PostgreSQL) | Data persistence          |
+| **Backend**         | Express.js            | REST API server           |
+| **Frontend**        | React 18 + Vite       | User interface            |
+| **Package Manager** | pnpm (workspaces)     | Monorepo management       |
+| **Validation**      | Zod                   | Runtime type checking     |
 
 ---
 
@@ -391,7 +392,7 @@ export const getStructuredOutput = (messages: BaseMessage[], agentName: string) 
   const lastMessage = messages
     .filter((m) => m._getType() === 'ai' && m.name === agentName)
     .at(-1) as AIMessage | undefined;
-  
+
   return lastMessage?.additional_kwargs?.structured_output;
 };
 ```
@@ -404,7 +405,7 @@ All state updates are immutable using reducers:
 metadata: Annotation<Record<string, unknown>>({
   reducer: (current, update) => ({ ...current, ...update }),
   default: () => ({}),
-})
+});
 ```
 
 ---
@@ -440,15 +441,11 @@ export default invokeBot({
 ```typescript
 export const createLeadRepository = (client: SupabaseClient<Database>) => ({
   create: async (data: Partial<Tables<'leads'>>) => {
-    const { data: lead, error } = await client
-      .from('leads')
-      .insert(data)
-      .select()
-      .single();
-    
+    const { data: lead, error } = await client.from('leads').insert(data).select().single();
+
     return error ? failure(error) : success(lead);
   },
-  
+
   update: async (id: string, data: Partial<Tables<'leads'>>) => {
     const { data: lead, error } = await client
       .from('leads')
@@ -456,7 +453,7 @@ export const createLeadRepository = (client: SupabaseClient<Database>) => ({
       .eq('id', id)
       .select()
       .single();
-    
+
     return error ? failure(error) : success(lead);
   },
 });
