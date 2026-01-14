@@ -1,0 +1,32 @@
+{
+  "name": "langgraph-sales-agent-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Sales Agent Demo with LangGraph - SPIN/BANT methodology implementation",
+  "author": "Your Name",
+  "license": "MIT",
+  "workspaces": [
+    "agent",
+    "web"
+  ],
+  "scripts": {
+    "dev:agent": "pnpm --filter @sales-agent/api dev",
+    "dev:web": "pnpm --filter sales-agent-web dev",
+    "dev": "concurrently \"pnpm dev:agent\" \"pnpm dev:web\"",
+    "build": "pnpm -r build",
+    "start:agent": "pnpm --filter @sales-agent/api start",
+    "clean": "pnpm -r clean",
+    "type-check": "pnpm -r type-check",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3",
+    "prettier": "^3.2.4",
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}

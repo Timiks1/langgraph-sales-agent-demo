@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "response": {
+      "type": "string",
+      "description": "Ответ клиенту"
+    },
+    "productInterest": {
+      "type": ["string", "null"],
+      "description": "Название товара, который интересует клиента (null если ещё не известен)"
+    },
+    "isComplete": {
+      "type": "boolean",
+      "description": "true если товар известен и можно переходить к qualification"
+    }
+  },
+  "required": ["response", "isComplete"],
+  "additionalProperties": false
+}

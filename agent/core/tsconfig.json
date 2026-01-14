@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "resolveJsonModule": true,
+    "exactOptionalPropertyTypes": false,
+    "noPropertyAccessFromIndexSignature": false
+  },
+  "include": ["src/**/*", "src/**/*.json"],
+  "references": [
+    { "path": "../../packages/utils/tsconfig.json" },
+    { "path": "../shared/tsconfig.json" },
+    { "path": "../../packages/supabase/tsconfig.json" }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "response": {
+      "type": "string",
+      "description": "Ответ клиенту"
+    },
+    "objectionHandled": {
+      "type": ["string", "null"],
+      "description": "Какое возражение обработал (null если не было)"
+    },
+    "dealClosed": {
+      "type": "boolean",
+      "description": "true если клиент подтвердил заказ"
+    },
+    "orderSummary": {
+      "type": ["object", "null"],
+      "properties": {
+        "product": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "details": { "type": "string" }
+      },
+      "description": "Итог заказа (если сделка закрыта)"
+    }
+  },
+  "required": ["response", "dealClosed"],
+  "additionalProperties": false
+}

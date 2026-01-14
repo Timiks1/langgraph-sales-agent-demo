@@ -1,0 +1,7 @@
+packages:
+  - 'packages/utils'
+  - 'packages/supabase'
+  - 'agent/shared'
+  - 'agent/core'
+  - 'agent/api'
+  - 'web'
