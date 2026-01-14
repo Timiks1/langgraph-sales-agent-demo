@@ -1,6 +1,7 @@
 import { ChatOpenAI } from '@langchain/openai';
 import { ChatPromptTemplate, SystemMessagePromptTemplate } from '@langchain/core/prompts';
 import { AIMessage } from '@langchain/core/messages';
+import { v4 as uuid } from 'uuid';
 import type { AgentState } from '@sales-agent/shared';
 import { formatHistoryAsTable, prepareState } from '@sales-agent/utils';
 
@@ -109,13 +110,8 @@ export const invokeBot = ({
     console.log(`📝 [${name}] History messages: ${state.messages.length}`);
 
     // Create model instance
-    const openaiApiKey = process.env['OPENAI_API_KEY'];
-    if (!openaiApiKey) {
-      throw new Error('OPENAI_API_KEY is required');
-    }
-
     const modelInstance = new ChatOpenAI({
-      openAIApiKey: openaiApiKey,
+      openAIApiKey: process.env['OPENAI_API_KEY']!,
       modelName: model,
       temperature,
     });
@@ -141,19 +137,22 @@ export const invokeBot = ({
 
     console.log(`📤 [${name}] Parsed content: "${content?.slice(0, 100)}..."`);
 
-    // Add assistant message
+    // Add assistant message with structured output in additional_kwargs
     const newMessage = new AIMessage({
-      content: content || '',
+      id: uuid(),
       name,
+      content: content || '',
+      additional_kwargs: {
+        structured_output: structured_output ?? {},
+      },
     });
 
-    // Return only messages and output in metadata
+    // Return messages and metadata
     return prepareState({
       messages: [...state.messages, newMessage],
       metadata: {
         ...state.metadata,
         lastAgent: name,
-        [`${name}Output`]: structured_output ?? {},
       },
     });
   };

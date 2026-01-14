@@ -1,4 +1,5 @@
 import type { AgentState } from '@sales-agent/shared';
+import { getStructuredOutput } from '@sales-agent/utils';
 
 /**
  * Stage transitions
@@ -28,22 +29,11 @@ const DATA_FIELD: Record<string, 'greetingData' | 'qualificationData' | 'closing
  * Transition handler - checks agent output and decides stage transition
  */
 export const handler = async (state: AgentState): Promise<Partial<AgentState>> => {
-  const lastAgent = state.metadata?.['lastAgent'] as string | undefined;
-
-  if (!lastAgent) {
-    console.log('⚠️ [transition] No lastAgent in metadata');
-    return { nextAction: undefined };
-  }
-
+  const lastAgent = state.metadata['lastAgent'] as string;
   console.log(`🔄 [transition] Processing output from ${lastAgent}...`);
 
-  // Get agent output from metadata
-  const agentOutput = state.metadata?.[`${lastAgent}Output`] as Record<string, unknown> | undefined;
-
-  if (!agentOutput) {
-    console.log(`⚠️ [transition] No output found for ${lastAgent}`);
-    return { nextAction: undefined };
-  }
+  // Get agent output from messages using getStructuredOutput
+  const agentOutput = getStructuredOutput(state.messages, lastAgent)!;
 
   // Build state update - always clear nextAction first
   const stateUpdate: Partial<AgentState> = {
@@ -71,13 +61,8 @@ export const handler = async (state: AgentState): Promise<Partial<AgentState>> =
   }
 
   // Get next stage and action
-  const nextStage = NEXT_STAGE[lastAgent];
+  const nextStage = NEXT_STAGE[lastAgent]!;
   const nextAction = NEXT_ACTION[lastAgent];
-
-  if (!nextStage) {
-    console.log(`⚠️ [transition] No next stage defined for ${lastAgent}`);
-    return stateUpdate;
-  }
 
   console.log(`✅ [transition] Transitioning: ${state.stage} → ${nextStage}`);
 

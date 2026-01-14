@@ -7,34 +7,28 @@
  * Removes undefined values to avoid LangGraph issues
  */
 export function prepareState<T extends Record<string, unknown>>(state: T): T {
-  const cleaned: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(state)) {
+  const cleaned = Object.entries(state).reduce<Record<string, unknown>>((acc, [key, value]) => {
     if (value !== undefined) {
-      cleaned[key] = value;
+      acc[key] = value;
     }
-  }
+    return acc;
+  }, {});
+  
   return cleaned as T;
 }
 
-/**
- * Get structured output from messages metadata
- */
-export function getStructuredOutput(_agentName: string, _messages: unknown[]): unknown {
-  // Implementation depends on how metadata is stored in messages
-  // Placeholder for now
-  return {};
-}
 
 /**
  * Omit empty values from object
  */
 export function omitEmpty<T extends Record<string, unknown>>(obj: T): Partial<T> {
-  const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(obj)) {
+  const result = Object.entries(obj).reduce<Record<string, unknown>>((acc, [key, value]) => {
     if (value !== null && value !== undefined && value !== '') {
-      result[key] = value;
+      acc[key] = value;
     }
-  }
+    return acc;
+  }, {});
+  
   return result as Partial<T>;
 }
 

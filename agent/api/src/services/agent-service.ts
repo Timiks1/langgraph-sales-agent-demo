@@ -26,11 +26,7 @@ const DEAL_STATUS_BY_STAGE: Record<string, string> = {
  */
 export const createAgentService = () => {
   // Initialize database client
-  const dbResult = createSupabaseClientFromEnv();
-  if (!isSuccess(dbResult)) {
-    throw new Error(`Failed to initialize database: ${dbResult.error.message}`);
-  }
-  const db = unwrap(dbResult);
+  const db = unwrap(createSupabaseClientFromEnv());
 
   // Initialize repositories
   const conversationRepo = createConversationRepository(db as any);
@@ -46,85 +42,75 @@ export const createAgentService = () => {
    */
   const processMessage = async (userId: string, userMessage: string): Promise<string> => {
     // Get or create conversation
-    const conversationResult = await conversationRepo.getActiveByUserId(userId);
-    if (!isSuccess(conversationResult)) {
-      throw new Error(`Database error: ${conversationResult.error.message}`);
-    }
+    const existingConversation = unwrap(await conversationRepo.getActiveByUserId(userId));
 
-    let conversation = conversationResult.value;
-    let conversationId: string;
-    let dealId: string | null = null;
-    let leadId: string | null = null;
+    // Get or create conversation data
+    const conversationData = await (async () => {
+      if (!existingConversation) {
+        // Create new conversation
+        const newConversation = unwrap(
+          await conversationRepo.create({
+            user_id: userId,
+            stage: 'greeting',
+            greeting_data: {},
+            qualification_data: {},
+            closing_data: {},
+            metadata: {},
+          })
+        );
+        const conversationId = newConversation.id;
 
-    if (!conversation) {
-      // Create new conversation
-      const createResult = await conversationRepo.create({
-        user_id: userId,
-        stage: 'greeting',
-        greeting_data: {},
-        qualification_data: {},
-        closing_data: {},
-        metadata: {},
-      });
-
-      if (!isSuccess(createResult)) {
-        throw new Error(`Failed to create conversation: ${createResult.error.message}`);
-      }
-
-      conversation = createResult.value;
-      conversationId = conversation.id;
-
-      // Create lead for new conversation
-      const leadResult = await leadRepo.create({
-        conversation_id: conversationId,
-        status: 'open',
-        score: 0,
-      });
-
-      if (isSuccess(leadResult)) {
-        leadId = leadResult.value.id;
+        // Create lead for new conversation
+        const leadId = unwrap(
+          await leadRepo.create({
+            conversation_id: conversationId,
+            status: 'open',
+            score: 0,
+          })
+        ).id;
 
         // Create deal linked to lead
-        const dealResult = await dealRepo.create({
-          lead_id: leadId,
-          status: 'new',
-          order_data: {},
-        });
-
-        if (isSuccess(dealResult)) {
-          dealId = dealResult.value.id;
-        }
+        const dealId = unwrap(
+          await dealRepo.create({
+            lead_id: leadId,
+            status: 'new',
+            order_data: {},
+          })
+        ).id;
 
         // Store lead and deal IDs in metadata
         await conversationRepo.update(conversationId, {
           metadata: { leadId, dealId },
         });
+
+        return { conversation: newConversation, conversationId, leadId, dealId };
       }
-    } else {
-      conversationId = conversation.id;
-      const metadata = conversation.metadata as { leadId?: string; dealId?: string };
-      leadId = metadata?.leadId ?? null;
-      dealId = metadata?.dealId ?? null;
-    }
+
+      // Existing conversation
+      const metadata = existingConversation.metadata as
+        | { leadId?: string; dealId?: string }
+        | undefined;
+      return {
+        conversation: existingConversation,
+        conversationId: existingConversation.id,
+        leadId: metadata?.leadId ?? null,
+        dealId: metadata?.dealId ?? null,
+      };
+    })();
+
+    const { conversation, conversationId, leadId, dealId } = conversationData;
 
     // Load conversation messages
-    const messagesResult = await messageRepo.getByConversationId(conversationId);
-    if (!isSuccess(messagesResult)) {
-      throw new Error(`Failed to load messages: ${messagesResult.error.message}`);
-    }
-
-    const dbMessages = messagesResult.value;
+    const dbMessages = unwrap(await messageRepo.getByConversationId(conversationId));
 
     // Save user message
-    const userMessageResult = await messageRepo.create({
-      conversation_id: conversationId,
-      role: 'user',
-      content: userMessage,
-    });
-
-    if (!isSuccess(userMessageResult)) {
-      throw new Error(`Failed to save user message: ${userMessageResult.error.message}`);
-    }
+    unwrap(
+      await messageRepo.create({
+        conversation_id: conversationId,
+        role: 'user',
+        content: userMessage,
+      })
+    );
 
     // Build agent state - convert DB messages to LangChain messages
     const messages = [
@@ -156,11 +142,7 @@ export const createAgentService = () => {
     const result = await graph.invoke(state);
 
     // Extract assistant response
-    const lastMessage = result.messages[result.messages.length - 1];
-    if (!lastMessage || lastMessage._getType() !== 'ai') {
-      throw new Error('No assistant response generated');
-    }
-
+    const lastMessage = result.messages[result.messages.length - 1]!;
     const assistantResponse =
       typeof lastMessage.content === 'string'
         ? lastMessage.content
@@ -206,10 +188,7 @@ export const createAgentService = () => {
       }
 
       // Determine deal status
-      let dealStatus = DEAL_STATUS_BY_STAGE[result.stage] ?? 'new';
-      if (closingData?.dealClosed) {
-        dealStatus = 'won';
-      }
+      const dealStatus = closingData?.dealClosed ? 'won' : DEAL_STATUS_BY_STAGE[result.stage]!;
 
       await dealRepo.update(dealId, {
         status: dealStatus,
@@ -252,7 +231,6 @@ export const createAgentService = () => {
   const getConversationHistory = async (userId: string) => {
     const conversationResult = await conversationRepo.getActiveByUserId(userId);
     if (!isSuccess(conversationResult)) {
-      console.error('Error getting active conversation:', conversationResult.error);
       return { messages: [], conversationId: null };
     }
 
@@ -263,7 +241,6 @@ export const createAgentService = () => {
 
     const messagesResult = await messageRepo.getByConversationId(conversation.id);
     if (!isSuccess(messagesResult)) {
-      console.error('Error getting messages:', messagesResult.error);
       return { messages: [], conversationId: conversation.id };
     }
 

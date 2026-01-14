@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@langchain/core": "^0.3.40",
+    "uuid": "^11.0.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {

@@ -21,7 +21,7 @@ export interface AgentState {
   qualificationData?: Record<string, unknown>;
   closingData?: Record<string, unknown>;
   nextAction?: string;
-  metadata?: Record<string, unknown>;
+  metadata: Record<string, unknown>;
 }
 
 /**

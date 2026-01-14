@@ -84,6 +84,9 @@ importers:
       langchain:
         specifier: ^0.3.5
         version: 0.3.37(@langchain/core@0.3.80(openai@4.104.0(ws@8.19.0)(zod@3.25.76)))(openai@4.104.0(ws@8.19.0)(zod@3.25.76))(ws@8.19.0)
+      uuid:
+        specifier: ^11.0.3
+        version: 11.1.0
       zod:
         specifier: ^3.22.4
         version: 3.25.76
@@ -129,6 +132,9 @@ importers:
       '@langchain/core':
         specifier: ^0.3.40
         version: 0.3.80(openai@4.104.0(ws@8.19.0)(zod@3.25.76))
+      uuid:
+        specifier: ^11.0.3
+        version: 11.1.0
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -1589,6 +1595,10 @@ packages:
     resolution: {integrity: sha512-8XkAphELsDnEGrDxUOHB3RGvXz6TeuYSGEZBOjtTtPm2lwhGBjLgOzLHB63IUWfBpNucQjND6d3AOudO+H3RWQ==}
     hasBin: true
 
+  uuid@11.1.0:
+    resolution: {integrity: sha512-0/A9rDy9P7cJ+8w1c9WD9V//9Wj15Ce2MPz8Ri6032usz+NfePxx5AcN3bN+r6ZL6jEo066/yNYB3tn4pQEx+A==}
+    hasBin: true
+
   uuid@9.0.1:
     resolution: {integrity: sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==}
     hasBin: true
@@ -2998,6 +3008,8 @@ snapshots:
   utils-merge@1.0.1: {}
 
   uuid@10.0.0: {}
+
+  uuid@11.1.0: {}
 
   uuid@9.0.1: {}
 

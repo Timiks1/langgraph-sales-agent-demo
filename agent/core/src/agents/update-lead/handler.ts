@@ -1,7 +1,8 @@
 import type { AgentState } from '@sales-agent/shared';
 import { QUALIFICATION_SLOTS } from '../../config/slots.js';
 import { createLeadRepository, createSupabaseClientFromEnv } from '@sales-agent/supabase';
-import { isSuccess, unwrap } from '@sales-agent/shared';
+import { unwrap } from '@sales-agent/shared';
+import { getStructuredOutput } from '@sales-agent/utils';
 
 /**
  * Update Lead handler - maps slots to lead fields and updates DB
@@ -16,54 +17,42 @@ interface Slot {
 export const handler = async (state: AgentState): Promise<Partial<AgentState>> => {
   console.log('💾 [update-lead] Processing slots...');
 
-  // Get qualification output
-  const qualificationOutput = state.metadata?.['qualificationOutput'] as
-    | { collectedSlots?: Slot[] }
-    | undefined;
+  // Get qualification output from messages using getStructuredOutput
+  const qualificationOutput = getStructuredOutput(state.messages, 'qualification')! as {
+    collectedSlots: Slot[];
+  };
 
-  if (!qualificationOutput?.collectedSlots || qualificationOutput.collectedSlots.length === 0) {
+  const slots = qualificationOutput.collectedSlots;
+
+  if (slots.length === 0) {
     console.log('⚠️ [update-lead] No slots to process');
     return {};
   }
-
-  const slots = qualificationOutput.collectedSlots;
   console.log(`📋 [update-lead] Processing ${slots.length} slots:`, slots);
 
   // Build collected slots map
-  const collectedSlots: Record<string, string> = {};
-  for (const slot of slots) {
-    collectedSlots[slot.name] = slot.value;
-  }
+  const collectedSlots = slots.reduce<Record<string, string>>((acc, slot) => {
+    acc[slot.name] = slot.value;
+    return acc;
+  }, {});
 
   // Map slots to lead fields
-  const leadData: Record<string, string> = {};
-  for (const slot of slots) {
-    const slotDef = QUALIFICATION_SLOTS.find((s) => s.name === slot.name);
-    if (slotDef?.leadField) {
-      leadData[slotDef.leadField] = slot.value;
-      console.log(`  ✓ ${slot.name} → ${slotDef.leadField}: ${slot.value}`);
-    }
-  }
+  const leadData = slots.reduce<Record<string, string>>((acc, slot) => {
+    const slotDef = QUALIFICATION_SLOTS.find((s) => s.name === slot.name)!;
+    acc[slotDef.leadField!] = slot.value;
+    console.log(`  ✓ ${slot.name} → ${slotDef.leadField}: ${slot.value}`);
+    return acc;
+  }, {});
 
   // Update lead in database
-  const leadId = state.metadata?.['leadId'] as string | undefined;
-  if (leadId && Object.keys(leadData).length > 0) {
-    const dbResult = createSupabaseClientFromEnv();
-    if (isSuccess(dbResult)) {
-      const db = unwrap(dbResult);
-      const leadRepo = createLeadRepository(db as any);
+  const leadId = state.metadata['leadId'] as string;
 
-      const updateResult = await leadRepo.update(leadId, leadData as any);
-      if (isSuccess(updateResult)) {
-        console.log(`✅ [update-lead] Updated lead ${leadId} in database`);
-      } else {
-        console.error(`❌ [update-lead] Failed to update lead:`, updateResult.error.message);
-      }
-    } else {
-      console.error(`❌ [update-lead] Failed to connect to database:`, dbResult.error.message);
-    }
-  } else {
-    console.log(`⚠️ [update-lead] No leadId or leadData to update`);
+  if (Object.keys(leadData).length > 0) {
+    const db = unwrap(createSupabaseClientFromEnv());
+    const leadRepo = createLeadRepository(db);
+
+    unwrap(await leadRepo.update(leadId, leadData));
+    console.log(`✅ [update-lead] Updated lead ${leadId} in database`);
   }
 
   // Update qualificationData with collected slots

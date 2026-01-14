@@ -25,6 +25,7 @@
     "@sales-agent/supabase": "workspace:*",
     "@sales-agent/utils": "workspace:*",
     "langchain": "^0.3.5",
+    "uuid": "^11.0.3",
     "zod": "^3.22.4"
   },
   "devDependencies": {
