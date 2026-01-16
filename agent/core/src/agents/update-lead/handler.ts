@@ -2,7 +2,7 @@ import type { AgentState } from '@sales-agent/shared';
 import { QUALIFICATION_SLOTS } from '../../config/slots.js';
 import { createLeadRepository, createSupabaseClientFromEnv } from '@sales-agent/supabase';
 import { unwrap } from '@sales-agent/shared';
-import { getStructuredOutput } from '@sales-agent/utils';
+import { getOutput } from '@sales-agent/utils';
 
 /**
  * Update Lead handler - maps slots to lead fields and updates DB
@@ -17,8 +17,8 @@ interface Slot {
 export const handler = async (state: AgentState): Promise<Partial<AgentState>> => {
   console.log('💾 [update-lead] Processing slots...');
 
-  // Get qualification output from messages using getStructuredOutput
-  const qualificationOutput = getStructuredOutput(state.messages, 'qualification')! as {
+  // Get qualification output from messages using getOutput
+  const qualificationOutput = getOutput(state.messages, 'qualification')! as {
     collectedSlots: Slot[];
   };
 

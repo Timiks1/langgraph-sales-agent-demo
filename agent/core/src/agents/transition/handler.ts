@@ -1,5 +1,5 @@
 import type { AgentState } from '@sales-agent/shared';
-import { getStructuredOutput } from '@sales-agent/utils';
+import { getOutput } from '@sales-agent/utils';
 
 /**
  * Stage transitions
@@ -32,8 +32,8 @@ export const handler = async (state: AgentState): Promise<Partial<AgentState>> =
   const lastAgent = state.metadata['lastAgent'] as string;
   console.log(`🔄 [transition] Processing output from ${lastAgent}...`);
 
-  // Get agent output from messages using getStructuredOutput
-  const agentOutput = getStructuredOutput(state.messages, lastAgent)!;
+  // Get agent output from messages using getOutput
+  const agentOutput = getOutput(state.messages, lastAgent)!;
 
   // Build state update - always clear nextAction first
   const stateUpdate: Partial<AgentState> = {

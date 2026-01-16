@@ -1,5 +1,5 @@
 import type { AgentState } from '@sales-agent/shared';
-import type { Variables, Serializer, BuildPrompt } from '../../utils/invoke-bot.js';
+import type { Variables, Serializer, BuildPrompt } from '../../utils/call-agent.js';
 import { getSlotsDescription, getRequiredSlots } from '../../config/slots.js';
 
 /**

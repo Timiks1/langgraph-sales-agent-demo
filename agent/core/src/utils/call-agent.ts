@@ -17,7 +17,7 @@ export type Serializer<T = any> = (
 ) => Record<string, string> | Promise<Record<string, string>>;
 export type Parse = (result: unknown) => { structured_output?: unknown; content?: string };
 
-export interface InvokeBotParams {
+export interface callAgentParams {
   readonly name: string;
   readonly prompt: BuildPrompt;
   readonly schema?: Record<string, unknown>;
@@ -84,7 +84,7 @@ const buildPrompt = (systemPrompt: string) => {
  * Creates an agent node function
  * Agent only adds message - transition node handles stage changes
  */
-export const invokeBot = ({
+export const callAgent = ({
   name,
   prompt,
   schema,
@@ -93,7 +93,7 @@ export const invokeBot = ({
   parse = defaultParse,
   temperature = 0.7,
   model = 'gpt-4o-mini',
-}: InvokeBotParams) => {
+}: callAgentParams) => {
   return async (state: AgentState): Promise<Partial<AgentState>> => {
     console.log(`\n🤖 [${name}] Starting agent execution...`);
 
@@ -158,4 +158,4 @@ export const invokeBot = ({
   };
 };
 
-export type AgentNode = ReturnType<typeof invokeBot>;
+export type AgentNode = ReturnType<typeof callAgent>;

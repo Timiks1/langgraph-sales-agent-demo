@@ -7,4 +7,4 @@ export * from './functional.js';
 export * from './validation.js';
 export * from './format.js';
 export * from './agent-utils.js';
-export * from './get-structured-output.js';
+export * from './get-output.js';

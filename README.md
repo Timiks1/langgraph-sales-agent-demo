@@ -173,7 +173,7 @@ langgraph-sales-agent-demo/
 │   │   └── migrations/        # SQL migrations
 │   │
 │   └── utils/                 # 🛠️ Shared utilities
-│       ├── agent-utils.ts     # prepareState, omitEmpty, getStructuredOutput
+│       ├── agent-utils.ts     # prepareState, omitEmpty, getOutput
 │       ├── functional.ts      # pipe, compose
 │       ├── result.ts          # Result<T, E> type
 │       └── validation.ts      # Zod schemas
@@ -388,7 +388,7 @@ export function prepareState<T>(state: T): T {
 }
 
 // Get structured output from messages
-export const getStructuredOutput = (messages: BaseMessage[], agentName: string) => {
+export const getOutput = (messages: BaseMessage[], agentName: string) => {
   const lastMessage = messages
     .filter((m) => m._getType() === 'ai' && m.name === agentName)
     .at(-1) as AIMessage | undefined;
@@ -416,7 +416,7 @@ metadata: Annotation<Record<string, unknown>>({
 
 ```typescript
 // agents/greeting/index.ts
-import { invokeBot } from '../../utils/invoke-bot.js';
+import { callAgent } from '../../utils/invoke-bot.js';
 import { prompt } from './prompt.js';
 import { variables, serializer } from './prompt.js';
 import schema from './schema.json' with { type: 'json' };
@@ -425,7 +425,7 @@ export const name = 'greeting';
 export const temperature = 0.7;
 export const model = 'gpt-4o-mini';
 
-export default invokeBot({
+export default callAgent({
   name,
   prompt,
   schema,

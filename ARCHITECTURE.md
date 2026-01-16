@@ -315,7 +315,7 @@ All agents follow the same interface:
 
 ```typescript
 // LLM Agent
-export default invokeBot({
+export default callAgent({
   name: 'greeting',
   prompt: () => () => 'Your system prompt...',
   schema: {

@@ -1,10 +1,10 @@
 export {
-  invokeBot,
-  type InvokeBotParams,
+  callAgent,
+  type callAgentParams,
   type Variables,
   type Serializer,
   type BuildPrompt,
-} from './invoke-bot.js';
+} from './call-agent.js';
 export {
   createLogicNode,
   type LogicHandler,
