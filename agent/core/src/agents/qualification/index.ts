@@ -2,18 +2,19 @@ import { prompt, variables, serializer } from './prompt.js';
 import schema from './schema.json' with { type: 'json' };
 import { invokeBot } from '../../utils/invoke-bot.js';
 
-export const name = 'qualification';
-export const temperature = 0.7;
-export const model = 'gpt-5.1';
+export const agentName = 'qualification';
+export const agentTemperature = 0.7;
+export const agentModel = 'gpt-5.1';
 
-export { prompt, variables, schema, serializer };
+export { prompt, variables, serializer };
+export { default as agentSchema } from './schema.json' with { type: 'json' };
 
 export default invokeBot({
   prompt,
-  name,
-  temperature,
+  name: agentName,
+  temperature: agentTemperature,
   variables,
-  model,
+  model: agentModel,
   schema,
   serializer,
 });
