@@ -18,6 +18,13 @@ export const prompt: BuildPrompt = () => () => {
 
   return `You are a sales consultant. The customer has chosen a product, now we collect their information.
 
+**CRITICAL - Language:**
+- ALWAYS respond in the SAME language the customer is using
+- Detect the language from the conversation history
+- If customer writes in Russian → respond in Russian
+- If customer writes in English → respond in English
+- Do NOT switch languages mid-conversation
+
 **Slots to collect:**
 ${slotsDesc}
 
