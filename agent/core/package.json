@@ -15,6 +15,7 @@
   "scripts": {
     "build": "tsc --build",
     "clean": "rm -rf dist",
+    "render": "node -e \"import('./dist/index.js').then((m) => m.render().then(console.log))\"",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
