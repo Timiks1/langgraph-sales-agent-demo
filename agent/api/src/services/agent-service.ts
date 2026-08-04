@@ -1,4 +1,4 @@
-import buildSalesGraph from '@sales-agent/core';
+import { generateAgentResponse } from '@sales-agent/core';
 import {
   createSupabaseClientFromEnv,
   createConversationRepository,
@@ -6,9 +6,7 @@ import {
   createDealRepository,
   createLeadRepository,
 } from '@sales-agent/supabase';
-import type { AgentState } from '@sales-agent/shared';
 import { isSuccess, unwrap } from '@sales-agent/shared';
-import { HumanMessage, AIMessage } from '@langchain/core/messages';
 
 /**
  * Deal status by stage
@@ -33,9 +31,6 @@ export const createAgentService = () => {
   const messageRepo = createMessageRepository(db as any);
   const dealRepo = createDealRepository(db as any);
   const leadRepo = createLeadRepository(db as any);
-
-  // Initialize LangGraph
-  const { compiled: graph } = buildSalesGraph();
 
   /**
    * Process user message
@@ -100,11 +95,8 @@ export const createAgentService = () => {
 
     const { conversation, conversationId, leadId, dealId } = conversationData;
 
-    // Load conversation messages
-    const dbMessages = unwrap(await messageRepo.getByConversationId(conversationId));
-
-    // Save user message
-    unwrap(
+    // Save user message first — its id lets load_history exclude it from the query
+    const userMessageRow = unwrap(
       await messageRepo.create({
         conversation_id: conversationId,
         role: 'user',
@@ -112,83 +104,62 @@ export const createAgentService = () => {
       })
     );
 
-    // Build agent state - convert DB messages to LangChain messages
-    const messages = [
-      ...dbMessages.map((m) => {
-        if (m.role === 'assistant') {
-          return new AIMessage({ content: m.content });
-        }
-        return new HumanMessage({ content: m.content });
-      }),
-      new HumanMessage({ content: userMessage }),
-    ];
-
-    const state: AgentState = {
-      conversationId,
-      userId,
-      stage: conversation.stage as AgentState['stage'],
-      messages,
-      greetingData: conversation.greeting_data as Record<string, unknown>,
-      qualificationData: conversation.qualification_data as Record<string, unknown>,
-      closingData: conversation.closing_data as Record<string, unknown>,
-      metadata: {
-        ...(conversation.metadata as Record<string, unknown>),
-        leadId,
-        dealId,
-      },
-    };
-
     // Invoke agent graph
-    const result = await graph.invoke(state);
+    const { responses, stage, greetingData, qualificationData, closingData } =
+      await generateAgentResponse({
+        userMessage,
+        conversationId,
+        messageId: userMessageRow.id,
+        userId,
+        leadId: leadId as string,
+        stage: conversation.stage,
+        greetingData: (conversation.greeting_data ?? {}) as Record<string, unknown>,
+        qualificationData: (conversation.qualification_data ?? {}) as Record<string, unknown>,
+        closingData: (conversation.closing_data ?? {}) as Record<string, unknown>,
+      });
 
-    // Extract assistant response
-    const lastMessage = result.messages[result.messages.length - 1]!;
-    const assistantResponse =
-      typeof lastMessage.content === 'string'
-        ? lastMessage.content
-        : JSON.stringify(lastMessage.content);
+    const assistantResponse = responses.join(' ');
 
-    // Save assistant message
-    await messageRepo.create({
-      conversation_id: conversationId,
-      role: 'assistant',
-      content: assistantResponse,
-    });
+    // Save assistant messages
+    await Promise.all(
+      responses.map((content) =>
+        messageRepo.create({
+          conversation_id: conversationId,
+          role: 'assistant',
+          content,
+        })
+      )
+    );
 
     // Update conversation state
     await conversationRepo.update(conversationId, {
-      stage: result.stage,
-      greeting_data: result.greetingData as never,
-      qualification_data: result.qualificationData as never,
-      closing_data: result.closingData as never,
-      metadata: result.metadata as never,
+      stage: stage as never,
+      greeting_data: greetingData as never,
+      qualification_data: qualificationData as never,
+      closing_data: closingData as never,
     });
 
     // Update deal based on stage and data
     if (dealId) {
-      const greetingData = result.greetingData as { productInterest?: string } | undefined;
-      const qualificationData = result.qualificationData as
-        | {
-            customerName?: string;
-            customerPhone?: string;
-          }
-        | undefined;
-      const closingData = result.closingData as { dealClosed?: boolean } | undefined;
+      const collectedSlots = (qualificationData['collected_slots'] ?? {}) as Record<
+        string,
+        string
+      >;
 
-      // Build order data from greeting
+      // Build order data from agent outputs
       const orderData: Record<string, unknown> = {};
-      if (greetingData?.productInterest) {
-        orderData['product'] = greetingData.productInterest;
+      if (greetingData['productInterest']) {
+        orderData['product'] = greetingData['productInterest'];
       }
-      if (qualificationData?.customerName) {
-        orderData['customerName'] = qualificationData.customerName;
+      if (collectedSlots['name']) {
+        orderData['customerName'] = collectedSlots['name'];
       }
-      if (qualificationData?.customerPhone) {
-        orderData['customerPhone'] = qualificationData.customerPhone;
+      if (collectedSlots['phone']) {
+        orderData['customerPhone'] = collectedSlots['phone'];
       }
 
       // Determine deal status
-      const dealStatus = closingData?.dealClosed ? 'won' : DEAL_STATUS_BY_STAGE[result.stage]!;
+      const dealStatus = closingData['dealClosed'] ? 'won' : DEAL_STATUS_BY_STAGE[stage]!;
 
       await dealRepo.update(dealId, {
         status: dealStatus,

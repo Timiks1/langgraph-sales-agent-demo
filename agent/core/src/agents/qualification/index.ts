@@ -1,20 +1,33 @@
-import { prompt, variables, serializer } from './prompt.js';
+import { invokeBot, type AgentConfig } from '@repo/agents';
+import type { State } from '../../state.js';
+import { prompt } from './prompt.js';
 import schema from './schema.json' with { type: 'json' };
-import { callAgent } from '../../utils/call-agent.js';
 
-export const agentName = 'qualification';
-export const agentTemperature = 0.7;
-export const agentModel = 'gpt-5.1';
+export const name = 'qualification';
 
-export { prompt, variables, serializer };
-export { default as agentSchema } from './schema.json' with { type: 'json' };
+const config: AgentConfig = {
+  model: 'gpt-5.1',
+  temperature: 0.7,
+};
 
-export default callAgent({
+export const variables = (state: State) => () => {
+  const { collected_slots = {} } = state.qualification_data;
+
+  return {
+    collectedSlots: `**Already collected slots:**\n${JSON.stringify(collected_slots)}`,
+  };
+};
+
+export const parse = (result: any) => ({
+  structured_output: result.parsed,
+  content: typeof result.parsed?.response === 'string' ? result.parsed.response : '',
+});
+
+export default invokeBot({
+  name,
   prompt,
-  name: agentName,
-  temperature: agentTemperature,
-  variables,
-  model: agentModel,
+  config,
   schema,
-  serializer,
+  variables,
+  parse,
 });

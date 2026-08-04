@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "message": {
+      "description": "Single value example. Assistant reply text shown to the user.",
+      "type": ["string"]
+    },
+    "items": {
+      "description": "Array example. Could be empty array if nothing is extracted.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "Name of the extracted item.",
+            "type": ["string"]
+          },
+          "quantity": {
+            "description": "Quantity of the item. Could be null if not specified.",
+            "type": ["number", "null"]
+          }
+        },
+        "required": ["name", "quantity"],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": ["message", "items"],
+  "type": "object"
+}

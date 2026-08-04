@@ -10,7 +10,7 @@
   },
   "include": ["src/**/*", "src/**/*.json"],
   "references": [
-    { "path": "../../packages/utils/tsconfig.json" },
+    { "path": "../../packages/agents/tsconfig.json" },
     { "path": "../shared/tsconfig.json" },
     { "path": "../../packages/supabase/tsconfig.json" }
   ]
