@@ -1,37 +1,37 @@
 # Sales Agent Web
 
-Веб-интерфейс для sales agent демо. Простой чат для общения с агентом и форма создания лидов.
+Web interface for the sales agent demo. A simple chat for talking to the agent and a lead creation form.
 
-## Возможности
+## Features
 
-- Чат с sales агентом в реальном времени
-- История разговоров
-- Сброс разговора
-- Создание новых лидов
+- Real-time chat with the sales agent
+- Conversation history
+- Conversation reset
+- Creating new leads
 
-## Настройка
+## Setup
 
-1. Установите зависимости:
+1. Install dependencies:
 ```bash
 cd web
 pnpm install
 ```
 
-2. Запустите dev сервер:
+2. Start the dev server:
 ```bash
 pnpm dev
 ```
 
-Приложение будет доступно на `http://localhost:3000`
+The app will be available at `http://localhost:3000`
 
-## Структура
+## Structure
 
 ```
 web/
 ├── src/
 │   ├── components/
-│   │   ├── Chat.tsx       # Компонент чата
-│   │   └── LeadForm.tsx   # Форма создания лида
+│   │   ├── Chat.tsx       # Chat component
+│   │   └── LeadForm.tsx   # Lead creation form
 │   ├── api/
 │   │   └── client.ts      # API client
 │   ├── App.tsx            # Main app
@@ -39,7 +39,7 @@ web/
 └── index.html
 ```
 
-## Технологии
+## Tech Stack
 
 - React 18
 - TypeScript
@@ -48,6 +48,6 @@ web/
 
 ## API Integration
 
-Приложение подключается к backend API через `/api` proxy (настроено в `vite.config.ts`).
+The app connects to the backend API via the `/api` proxy (configured in `vite.config.ts`).
 
-Backend должен быть запущен на `http://localhost:3001`.
+The backend must be running at `http://localhost:3001`.

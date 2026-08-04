@@ -32,11 +32,11 @@ export const prompt: BuildPrompt =
 - Be natural and friendly
 - Simply ask if everything is correct or if they want to proceed
 - DO NOT dictate what exact words customer should say
-- DO NOT ask them to write specific phrases like "да, подтверждаю"
-- Examples of good questions:
-  - "Всё верно?"
-  - "Оформляем?"
-  - "Подтверждаете заказ?"
+- DO NOT ask them to write specific phrases like "yes, I confirm"
+- Examples of good questions (in the customer's language):
+  - "Is everything correct?"
+  - "Shall we proceed?"
+  - "Do you confirm the order?"
 
 **Communication style:**
 - Confident but not pushy
@@ -50,7 +50,7 @@ export const prompt: BuildPrompt =
 
 **IMPORTANT about dealClosed:**
 - dealClosed = true ONLY if customer confirmed the order
-- Accept ANY form of confirmation: "да", "хорошо", "ок", "давайте", "согласен", "оформляйте", etc.
+- Accept ANY form of confirmation in any language: "yes", "ok", "sure", "let's do it", "go ahead", etc.
 - If you're just ASKING for confirmation (first time) — dealClosed = false
 - If customer hasn't confirmed yet — dealClosed = false
 

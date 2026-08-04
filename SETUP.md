@@ -1,55 +1,55 @@
-# Быстрая настройка проекта
+# Quick Project Setup
 
-## Структура проекта
+## Project Structure
 
-Проект разделен на два подпроекта:
+The project is split into two subprojects:
 
-1. **agent/** - Backend с API сервером и sales agent логикой
-2. **web/** - Frontend с веб-чатом
+1. **agent/** - Backend with the API server and sales agent logic
+2. **web/** - Frontend with the web chat
 
-## Шаг 1: Установка зависимостей
+## Step 1: Install Dependencies
 
 ```bash
-# Из корневой директории
+# From the root directory
 pnpm install
 ```
 
-## Шаг 2: Настройка базы данных
+## Step 2: Database Setup
 
-1. Создайте проект в [Supabase](https://supabase.com)
-2. Откройте SQL Editor в Supabase
-3. Выполните миграцию из `packages/supabase/migrations/001_initial_schema.sql`
+1. Create a project in [Supabase](https://supabase.com)
+2. Open the SQL Editor in Supabase
+3. Run the migration from `packages/supabase/migrations/001_initial_schema.sql`
 
-## Шаг 3: Конфигурация окружения
+## Step 3: Environment Configuration
 
 ```bash
-# Перейдите в директорию agent
+# Go to the agent directory
 cd agent
 
-# Скопируйте example файл
+# Copy the example file
 cp .env.example .env
 
-# Заполните переменные в .env:
-# - SUPABASE_URL - URL вашего Supabase проекта
-# - SUPABASE_ANON_KEY - Anon key из Supabase
-# - OPENAI_API_KEY - Ваш OpenAI API ключ
-# - PORT=3001 (по умолчанию)
+# Fill in the variables in .env:
+# - SUPABASE_URL - your Supabase project URL
+# - SUPABASE_ANON_KEY - Anon key from Supabase
+# - OPENAI_API_KEY - your OpenAI API key
+# - PORT=3001 (default)
 ```
 
-## Шаг 4: Запуск приложения
+## Step 4: Run the App
 
-### Вариант 1: Запустить все сразу (рекомендуется)
+### Option 1: Run everything at once (recommended)
 
 ```bash
-# Из корневой директории
+# From the root directory
 pnpm dev
 ```
 
-Это запустит:
-- Backend API на http://localhost:3001
-- Frontend на http://localhost:3000
+This starts:
+- Backend API at http://localhost:3001
+- Frontend at http://localhost:3000
 
-### Вариант 2: Запустить отдельно
+### Option 2: Run separately
 
 ```bash
 # Terminal 1 - Backend
@@ -59,13 +59,13 @@ pnpm dev:agent
 pnpm dev:web
 ```
 
-## Шаг 5: Использование
+## Step 5: Usage
 
-1. Откройте браузер на http://localhost:3000
-2. Начните общаться с sales agent
-3. Создайте лида через форму справа
+1. Open your browser at http://localhost:3000
+2. Start chatting with the sales agent
+3. Create a lead via the form on the right
 
-## Флоу работы приложения
+## Application Flow
 
 ```
 ┌─────────┐      ┌─────────┐      ┌──────────┐      ┌────────┐
@@ -83,13 +83,13 @@ pnpm dev:web
     │◀────────────────┘                                  │
     │                                                     │
     └─────────────────────────────────────────────────────┘
-           История сохраняется в базе данных
+           History is saved in the database
 ```
 
 ## API Endpoints
 
 ### Chat
-- `POST /api/chat/message` - Отправить сообщение
+- `POST /api/chat/message` - Send a message
   ```json
   {
     "userId": "user_123",
@@ -97,11 +97,11 @@ pnpm dev:web
   }
   ```
 
-- `GET /api/chat/history/:userId` - Получить историю
-- `POST /api/chat/reset` - Сбросить разговор
+- `GET /api/chat/history/:userId` - Get history
+- `POST /api/chat/reset` - Reset the conversation
 
 ### Leads
-- `POST /api/leads` - Создать лида
+- `POST /api/leads` - Create a lead
   ```json
   {
     "companyName": "Acme Inc",
@@ -111,37 +111,37 @@ pnpm dev:web
   }
   ```
 
-- `GET /api/leads` - Получить всех лидов
+- `GET /api/leads` - Get all leads
 
 ## Troubleshooting
 
-### Backend не запускается
-- Проверьте, что заполнены все переменные в `agent/.env`
-- Убедитесь, что применили SQL миграцию в Supabase
+### Backend won't start
+- Check that all variables in `agent/.env` are filled in
+- Make sure the SQL migration has been applied in Supabase
 
-### Frontend не подключается к API
-- Убедитесь, что backend запущен на порту 3001
-- Проверьте proxy настройки в `web/vite.config.ts`
+### Frontend can't connect to the API
+- Make sure the backend is running on port 3001
+- Check the proxy settings in `web/vite.config.ts`
 
-### Ошибки TypeScript
+### TypeScript errors
 ```bash
-# Пересоберите проект
+# Rebuild the project
 pnpm clean
 pnpm build
 ```
 
-## Полезные команды
+## Useful Commands
 
 ```bash
-# Собрать все проекты
+# Build all projects
 pnpm build
 
-# Проверка типов
+# Type checking
 pnpm type-check
 
-# Очистить build артефакты
+# Clean build artifacts
 pnpm clean
 
-# Форматирование кода
+# Code formatting
 pnpm format
 ```

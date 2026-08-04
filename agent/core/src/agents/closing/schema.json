@@ -4,15 +4,15 @@
   "properties": {
     "response": {
       "type": "string",
-      "description": "Ответ клиенту"
+      "description": "Response to the customer"
     },
     "objectionHandled": {
       "type": ["string", "null"],
-      "description": "Какое возражение обработал (null если не было)"
+      "description": "Which objection was handled (null if none)"
     },
     "dealClosed": {
       "type": "boolean",
-      "description": "true если клиент подтвердил заказ"
+      "description": "true if the customer confirmed the order"
     },
     "orderSummary": {
       "type": ["object", "null"],
@@ -22,7 +22,7 @@
         "customerPhone": { "type": "string" },
         "details": { "type": "string" }
       },
-      "description": "Итог заказа (если сделка закрыта)"
+      "description": "Order summary (if the deal is closed)"
     }
   },
   "required": ["response", "dealClosed"],

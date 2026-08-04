@@ -4,15 +4,15 @@
   "properties": {
     "response": {
       "type": "string",
-      "description": "Ответ клиенту"
+      "description": "Response to the customer"
     },
     "productInterest": {
       "type": ["string", "null"],
-      "description": "Название товара, который интересует клиента (null если ещё не известен)"
+      "description": "Name of the product the customer is interested in (null if not yet known)"
     },
     "isComplete": {
       "type": "boolean",
-      "description": "true если товар известен и можно переходить к qualification"
+      "description": "true if the product is known and it's time to move on to qualification"
     }
   },
   "required": ["response", "isComplete"],

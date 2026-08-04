@@ -30,25 +30,25 @@ export default function LeadInfo({ userId, refreshTrigger }: LeadInfoProps) {
 
   return (
     <div className="lead-form-container">
-      <h2>Информация о лиде</h2>
+      <h2>Lead Info</h2>
 
       <div className="lead-info">
         <div className="form-group">
-          <label>Имя</label>
+          <label>Name</label>
           <div className="info-value">
             {loading ? '...' : leadData?.contactName || '-'}
           </div>
         </div>
 
         <div className="form-group">
-          <label>Телефон</label>
+          <label>Phone</label>
           <div className="info-value">
             {loading ? '...' : leadData?.phone || '-'}
           </div>
         </div>
 
         <div className="form-group">
-          <label>Заказ</label>
+          <label>Order</label>
           <div className="info-value">
             {loading ? '...' : leadData?.product || '-'}
           </div>
@@ -56,7 +56,7 @@ export default function LeadInfo({ userId, refreshTrigger }: LeadInfoProps) {
       </div>
 
       <div className="info-note">
-        <small>Данные обновляются автоматически по мере диалога</small>
+        <small>Data updates automatically as the conversation progresses</small>
       </div>
     </div>
   );

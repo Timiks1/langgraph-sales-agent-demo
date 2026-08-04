@@ -1,18 +1,18 @@
 # Sales Agent Backend
 
-Backend API для sales agent демо. Содержит:
+Backend API for the sales agent demo. Contains:
 
-- **core** - LangGraph-based sales agent с SPIN/BANT методологией
-- **shared** - Общие типы и утилиты
-- **api** - REST API сервер для веб-чата
+- **core** - LangGraph-based sales agent with SPIN/BANT methodology
+- **shared** - Shared types and utilities
+- **api** - REST API server for the web chat
 
-**Database** находится в `packages/supabase` как shared пакет.
+**Database** lives in `packages/supabase` as a shared package.
 
-## Структура
+## Structure
 
 ```
 agent/
-├── core/          # Sales agent логика (LangGraph)
+├── core/          # Sales agent logic (LangGraph)
 ├── shared/        # Shared types & models
 └── api/           # REST API server
 
@@ -20,20 +20,20 @@ agent/
 └── supabase/      # Database layer (Supabase, shared)
 ```
 
-## Настройка
+## Setup
 
-1. Установите зависимости:
+1. Install dependencies:
 ```bash
 cd agent
 pnpm install
 ```
 
-2. Создайте `.env` файл:
+2. Create a `.env` file:
 ```bash
 cp .env.example .env
 ```
 
-3. Заполните переменные окружения:
+3. Fill in the environment variables:
 ```env
 SUPABASE_URL=your_supabase_url
 SUPABASE_ANON_KEY=your_supabase_anon_key
@@ -41,19 +41,19 @@ OPENAI_API_KEY=your_openai_api_key
 PORT=3001
 ```
 
-4. Соберите проект:
+4. Build the project:
 ```bash
 pnpm build
 ```
 
-## Запуск
+## Running
 
-Режим разработки:
+Development mode:
 ```bash
 pnpm dev
 ```
 
-Продакшн:
+Production:
 ```bash
 pnpm start
 ```
@@ -62,19 +62,19 @@ pnpm start
 
 ### Chat
 
-- `POST /api/chat/message` - Отправить сообщение агенту
-- `GET /api/chat/history/:userId` - Получить историю разговора
-- `POST /api/chat/reset` - Сбросить разговор
+- `POST /api/chat/message` - Send a message to the agent
+- `GET /api/chat/history/:userId` - Get conversation history
+- `POST /api/chat/reset` - Reset the conversation
 
 ### Leads
 
-- `POST /api/leads` - Создать нового лида
-- `GET /api/leads` - Получить список лидов
+- `POST /api/leads` - Create a new lead
+- `GET /api/leads` - Get the list of leads
 
-## Флоу обработки сообщений
+## Message Processing Flow
 
-1. Веб отправляет сообщение через `POST /api/chat/message`
-2. Сообщение сохраняется в БД
-3. Запрос идет на LangGraph agent
-4. Ответ агента сохраняется в БД
-5. Ответ возвращается на веб
+1. The web app sends a message via `POST /api/chat/message`
+2. The message is saved to the database
+3. The request goes to the LangGraph agent
+4. The agent's response is saved to the database
+5. The response is returned to the web app

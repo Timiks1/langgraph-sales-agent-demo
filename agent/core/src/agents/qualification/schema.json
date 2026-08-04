@@ -4,7 +4,7 @@
   "properties": {
     "response": {
       "type": "string",
-      "description": "Ответ клиенту"
+      "description": "Response to the customer"
     },
     "collectedSlots": {
       "type": "array",
@@ -13,20 +13,20 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Имя слота (name, phone, etc)"
+            "description": "Slot name (name, phone, etc)"
           },
           "value": {
             "type": "string",
-            "description": "Значение слота"
+            "description": "Slot value"
           }
         },
         "required": ["name", "value"]
       },
-      "description": "Массив собранных слотов"
+      "description": "Array of collected slots"
     },
     "isComplete": {
       "type": "boolean",
-      "description": "true если все обязательные слоты собраны"
+      "description": "true if all required slots are collected"
     }
   },
   "required": ["response", "collectedSlots", "isComplete"],
