@@ -560,15 +560,15 @@ pnpm format
 
 ## 📄 License
 
-MIT © [Your Name]
+MIT © Timofey Prozor
 
 ---
 
 ## 🤝 Connect
 
-- **GitHub**: [yourusername](https://github.com/yourusername)
-- **LinkedIn**: [yourprofile](https://linkedin.com/in/yourprofile)
-- **Email**: your.email@example.com
+- **GitHub**: [Timiks1](https://github.com/Timiks1)
+- **LinkedIn**: [timofey-prozor](https://linkedin.com/in/timofey-prozor-407165261)
+- **Email**: prozorjn@gmail.com
 
 ---
 
